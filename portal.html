@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sychar Philippines Portal</title>
+  <style>
+    body {margin:0;font-family:Arial,sans-serif;background:#f5f5f5;}
+    header {background:navy;color:white;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;}
+    .logo {font-size:20px;font-weight:bold;display:flex;align-items:center;gap:10px;}
+    .logo img {height:40px;}
+    #menuToggle {cursor:pointer;font-size:24px;}
+    .container {display:flex;}
+    .sidebar {width:250px;background:gold;padding:10px;display:none;flex-direction:column;}
+    .sidebar.active {display:flex;}
+    .employee-photo {width:100px;height:100px;background:#ccc;border-radius:50%;margin:10px auto;overflow:hidden;}
+    .employee-photo img {width:100%;height:100%;object-fit:cover;}
+    .employee-info {font-size:14px;}
+    main {flex:1;padding:20px;background:white;}
+    .three-dots {cursor:pointer;font-size:24px;}
+    .dropdown-menu {display:none;position:absolute;background:white;box-shadow:0 2px 5px rgba(0,0,0,0.2);right:20px;top:60px;z-index:10;}
+    .dropdown-menu a {display:block;padding:10px;text-decoration:none;color:black;}
+    .dropdown-menu a:hover {background:#eee;}
+    .form-card {border:1px solid #ccc;padding:15px;margin-bottom:20px;}
+    label {display:block;margin-bottom:5px;}
+    input,textarea,select {width:100%;padding:8px;margin-bottom:10px;}
+    button {background:navy;color:white;padding:10px;border:none;cursor:pointer;margin:5px 0;}
+    button:hover {background:darkblue;}
+    canvas {border:1px solid #ccc;width:100%;height:150px;margin-bottom:10px;}
+    .hidden {display:none;}
+  </style>
+</head>
+<body>
+  <header>
+    <div id="menuToggle">☰</div>
+    <div class="logo">
+      <img src="logo.png" alt="Company Logo">
+      Sychar Philippines Corporation (KMART) <br>
+      <small>LVC Bldg, Santa Rosa Village Laguna Blvd. Don Jose, Santa Rosa, Laguna</small>
+    </div>
+    <div class="three-dots" onclick="toggleDropdown()">⋮</div>
+    <div id="dropdownMenu" class="dropdown-menu">
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </header>
+
+  <!-- Login Form -->
+  <div id="loginForm" style="padding:20px;max-width:400px;margin:30px auto;background:white;border:1px solid #ccc;">
+    <h2>Login</h2>
+    <label>Username</label><input type="text" id="loginUser" required>
+    <label>Password</label><input type="password" id="loginPass" required>
+    <button onclick="login()">Login</button>
+    <p><a href="#" onclick="showForm('registerForm')">Create Account</a></p>
+  </div>
+
+  <!-- Register Form -->
+  <div id="registerForm" class="hidden" style="padding:20px;max-width:400px;margin:30px auto;background:white;border:1px solid #ccc;">
+    <h2>Register</h2>
+    <label>Full Name</label><input type="text" id="regName" required>
+    <label>Address</label><input type="text" id="regAddress" required>
+    <label>Employee ID</label><input type="text" id="regEmpID" required>
+    <label>SSS Number</label><input type="text" id="regSSS" required>
+    <label>PhilHealth Number</label><input type="text" id="regPhilHealth" required>
+    <label>Pag-IBIG Number</label><input type="text" id="regPagibig" required>
+    <label>Birthdate</label><input type="date" id="regBday" required>
+    <label>Role</label>
+    <select id="regRole">
+      <option value="employee">Employee</option>
+      <option value="manager">Manager</option>
+      <option value="admin">Admin</option>
+      <option value="president">President</option>
+    </select>
+    <label>Phone Number</label><input type="tel" id="regPhone" required>
+    <label>Username</label><input type="text" id="regUser" required>
+    <label>Password</label><input type="password" id="regPass" required>
+    <button onclick="register()">Register</button>
+    <p><a href="#" onclick="showForm('loginForm')">Back to Login</a></p>
+  </div>
+
+  <!-- Portals -->
+  <div id="portal" class="hidden">
+    <div class="container">
+      <div id="sidebar" class="sidebar">
+        <div class="employee-photo"><img id="empPhoto" src="" alt="Employee Photo"></div>
+        <div class="employee-info" id="empInfo"></div>
+      </div>
+      <main id="portalContent"></main>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = "users";
+    const FORMS_KEY = "forms";
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('active');
+    });
+
+    function toggleDropdown() {
+      const menu = document.getElementById('dropdownMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function showForm(formId) {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById(formId).classList.remove('hidden');
+    }
+
+    function register() {
+      const newUser = {
+        name: regName.value, address: regAddress.value,
+        empID: regEmpID.value, sss: regSSS.value,
+        philhealth: regPhilHealth.value, pagibig: regPagibig.value,
+        bday: regBday.value, role: regRole.value,
+        phone: regPhone.value, user: regUser.value, pass: regPass.value,
+      };
+      let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      users.push(newUser);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      alert("Registration successful!");
+      showForm('loginForm');
+    }
+
+    function login() {
+      const user = loginUser.value, pass = loginPass.value;
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      const found = users.find(u => u.user === user && u.pass === pass);
+      if (found) {
+        localStorage.setItem("currentUser", JSON.stringify(found));
+        loadPortal(found);
+      } else { alert("Invalid credentials."); }
+    }
+
+    function logout() {
+      localStorage.removeItem("currentUser");
+      document.getElementById('portal').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    }
+
+    function loadPortal(user) {
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      portal.classList.remove('hidden');
+      empInfo.innerHTML = `
+        <p><strong>Name:</strong> ${user.name}</p>
+        <p><strong>Employee ID:</strong> ${user.empID}</p>
+        <p><strong>Address:</strong> ${user.address}</p>
+        <p><strong>SSS:</strong> ${user.sss}</p>
+        <p><strong>PhilHealth:</strong> ${user.philhealth}</p>
+        <p><strong>Pag-IBIG:</strong> ${user.pagibig}</p>
+        <p><strong>Birthdate:</strong> ${user.bday}</p>
+        <p><strong>Phone:</strong> ${user.phone}</p>
+        <p><strong>Role:</strong> ${user.role}</p>`;
+      renderContent(user.role);
+    }
+
+    function createSignaturePad(containerId) {
+      const container = document.getElementById(containerId);
+      const canvas = document.createElement("canvas");
+      canvas.width = 400; canvas.height = 150;
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+      canvas.addEventListener("mousedown", () => { drawing = true; });
+      canvas.addEventListener("mouseup", () => { drawing = false; ctx.beginPath(); });
+      canvas.addEventListener("mousemove", draw);
+      canvas.addEventListener("touchstart", () => { drawing = true; });
+      canvas.addEventListener("touchend", () => { drawing = false; ctx.beginPath(); });
+      canvas.addEventListener("touchmove", draw);
+
+      function draw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "black";
+        ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+      }
+      const clearBtn = document.createElement("button");
+      clearBtn.innerText = "Clear Signature";
+      clearBtn.onclick = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); };
+      container.appendChild(canvas);
+      container.appendChild(clearBtn);
+      return canvas;
+    }
+
+    function renderContent(role) {
+      const content = document.getElementById('portalContent');
+      if (role === "employee") {
+        const forms = JSON.parse(localStorage.getItem(FORMS_KEY)) || [];
+        let formHtml = `
+          <h2>Attendance Form</h2>
+          <label>Date of Filing</label><input type="date" id="dateFiling">
+          <label>From</label><input type="date" id="dateFrom">
+          <label>To</label><input type="date" id="dateTo">
+          <label>Type</label>
+          <select id="formType">
+            <option value="Leave">SIL / Leave</option>
+            <option value="Overtime">Overtime</option>
+            <option value="Restday OT">Restday Overtime</option>
+            <option value="Undertime">Undertime</option>
+          </select>
+          <label>Reason</label><textarea id="reason"></textarea>
+          <div id="sigContainer"></div>
+          <button onclick="submitForm()">Submit</button>
+          <h3>My Submissions</h3>`;
+        forms.forEach((f, i) => {
+          if (f.employee === JSON.parse(localStorage.getItem("currentUser")).name) {
+            formHtml += `
+              <div class="form-card">
+                <p><strong>${f.type}</strong> (${f.status})</p>
+                <p>${f.reason}</p>
+                <button onclick="deleteForm(${i})">Delete</button>
+              </div>`;
+          }
+        });
+        content.innerHTML = formHtml;
+        createSignaturePad("sigContainer");
+      } else {
+        const forms = JSON.parse(localStorage.getItem(FORMS_KEY)) || [];
+        let list = "<h2>Pending Forms</h2>";
+        forms.forEach((f, i) => {
+          if ((role === "manager" && f.status === "Submitted") ||
+              (role === "admin" && f.status === "Noted") ||
+              (role === "president" && f.status === "Acknowledged")) {
+            list += `
+              <div class="form-card">
+                <p><strong>${f.type}</strong> - ${f.employee}</p>
+                <p>${f.reason}</p>
+                <div id="sigContainer${i}"></div>
+                <button onclick="updateStatus(${i}, '${role}', 'approve')">
+                  ${role === "manager" ? "Noted" : role === "admin" ? "Acknowledged" : "Approved"}
+                </button>
+                <button onclick="updateStatus(${i}, '${role}', 'deny')">Disapproved</button>
+              </div>`;
+          }
+        });
+        content.innerHTML = list;
+        forms.forEach((f, i) => {
+          if ((role === "manager" && f.status === "Submitted") ||
+              (role === "admin" && f.status === "Noted") ||
+              (role === "president" && f.status === "Acknowledged")) {
+            createSignaturePad(`sigContainer${i}`);
+          }
+        });
+      }
+    }
+
+    function submitForm() {
+      const user = JSON.parse(localStorage.getItem("currentUser"));
+      const forms = JSON.parse(localStorage.getItem(FORMS_KEY)) || [];
+      const newForm = {
+        employee: user.name,
+        type: formType.value,
+        dateFiling: dateFiling.value,
+        from: dateFrom.value,
+        to: dateTo.value,
+        reason: reason.value,
+        status: "Submitted"
+      };
+      forms.push(newForm);
+      localStorage.setItem(FORMS_KEY, JSON.stringify(forms));
+      alert("Form submitted!");
+      renderContent("employee");
+    }
+
+    function deleteForm(index) {
+      let forms = JSON.parse(localStorage.getItem(FORMS_KEY)) || [];
+      forms.splice(index, 1);
+      localStorage.setItem(FORMS_KEY, JSON.stringify(forms));
+      renderContent("employee");
+    }
+
+    function updateStatus(index, role, action) {
+      const forms = JSON.parse(localStorage.getItem(FORMS_KEY)) || [];
+      if (role === "manager") forms[index].status = action === "approve" ? "Noted" : "Disapproved";
+      if (role === "admin") forms[index].status = action === "approve" ? "Acknowledged" : "Disapproved";
+      if (role === "president") forms[index].status = action === "approve" ? "Approved" : "Denied";
+      localStorage.setItem(FORMS_KEY, JSON.stringify(forms));
+      renderContent(role);
+    }
+
+    window.onload = () => {
+      const current = JSON.parse(localStorage.getItem("currentUser"));
+      if (current) loadPortal(current);
+    }
+  </script>
+</body>
+</html>
